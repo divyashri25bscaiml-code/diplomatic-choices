@@ -14,8 +14,36 @@ const skipBtn = document.getElementById("skip-btn");
 const tutMoveEl = document.getElementById("tut-move");
 const tutCollectEl = document.getElementById("tut-collect");
 const tutTradeEl = document.getElementById("tut-trade");
+const misAureliaEl = document.getElementById("mis-aurelia");
+const misVerdantEl = document.getElementById("mis-verdant");
+const misCrimsonEl = document.getElementById("mis-crimson");
+const misIntelEl = document.getElementById("mis-intel");
 
 let tutorial = { moved: false, collected: false, traded: false };
+let mission = { aurelia: false, verdant: false, crimson: false, intel: false };
+
+function updateMissionUI() {
+  misAureliaEl.classList.toggle("done", mission.aurelia);
+  misAureliaEl.textContent = `${mission.aurelia ? "✓ " : ""}Aurelia (Gold)`;
+
+  misVerdantEl.classList.toggle("done", mission.verdant);
+  misVerdantEl.textContent = `${mission.verdant ? "✓ " : ""}Verdant (Food)`;
+
+  misCrimsonEl.classList.toggle("done", mission.crimson);
+  misCrimsonEl.textContent = `${mission.crimson ? "✓ " : ""}Crimson (Info)`;
+
+  misIntelEl.classList.toggle("done", mission.intel);
+  misIntelEl.textContent = `${mission.intel ? "✓ " : ""}Share Intel`;
+}
+
+function completeMissionStep(step) {
+  if (mission[step]) return;
+  mission[step] = true;
+  updateMissionUI();
+  if (mission.aurelia && mission.verdant && mission.crimson && mission.intel) {
+    statusMsg.textContent = "Mission Complete! You traded resources and intel with all three factions!";
+  }
+}
 
 function updateTutorialUI() {
   tutMoveEl.classList.toggle("done", tutorial.moved);
@@ -767,7 +795,9 @@ function restartGame() {
   hoveredId = null;
   activeFactionId = null;
   tutorial = { moved: false, collected: false, traded: false };
+  mission = { aurelia: false, verdant: false, crimson: false, intel: false };
   updateTutorialUI();
+  updateMissionUI();
   diplomat.x = 100;
   diplomat.y = 200;
   diplomat.targetX = 100;
@@ -805,6 +835,7 @@ document.querySelectorAll(".trade-btn").forEach((btn) => {
     diplomat.targetY = faction.y;
     statusMsg.textContent = `Traded ${TRADE_COST} ${faction.resource} with ${faction.name} for +${TRADE_GAIN} Influence!`;
     completeTutorialStep("traded");
+    completeMissionStep(faction.id);
     updateHUD();
   });
 });
@@ -822,6 +853,7 @@ intelBtn.addEventListener("click", () => {
   resources.info -= INTEL_COST;
   rivalFreezeTurns += 1;
   statusMsg.textContent = `Intel exchanged! Rival expansion is frozen for ${rivalFreezeTurns} turn${rivalFreezeTurns > 1 ? "s" : ""}.`;
+  completeMissionStep("intel");
   updateHUD();
 });
 
