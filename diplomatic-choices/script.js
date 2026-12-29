@@ -1,6 +1,7 @@
 const canvas = document.getElementById("gameCanvas");
 const ctx = canvas.getContext("2d");
 
+const hudLevel = document.getElementById("hud-level");
 const hudTurn = document.getElementById("hud-turn");
 const hudScore = document.getElementById("hud-score");
 const hudInfluence = document.getElementById("hud-influence");
@@ -11,6 +12,7 @@ const hudPlayer = document.getElementById("hud-player");
 const hudRival = document.getElementById("hud-rival");
 const statusMsg = document.getElementById("status-msg");
 const restartBtn = document.getElementById("restart-btn");
+const nextLevelBtn = document.getElementById("next-level-btn");
 const skipBtn = document.getElementById("skip-btn");
 const tutMoveEl = document.getElementById("tut-move");
 const tutCollectEl = document.getElementById("tut-collect");
@@ -43,7 +45,13 @@ function completeMissionStep(step) {
   updateMissionUI();
   if (mission.aurelia && mission.verdant && mission.crimson && mission.intel) {
     score += 250;
-    statusMsg.textContent = `Mission Complete! +250 bonus points (Total Score: ${score}).`;
+    if (currentLevel === 1) {
+      level2Unlocked = true;
+      nextLevelBtn.style.display = "inline-block";
+      statusMsg.textContent = `Level 1 Complete! +250 bonus pts (Score: ${score}). Click "Start Level 2 →" to advance!`;
+    } else {
+      statusMsg.textContent = `Level 2 Mission Complete! +250 bonus pts (Score: ${score}).`;
+    }
   }
 }
 
@@ -67,7 +75,11 @@ function completeTutorialStep(step) {
   }
 }
 
-const MAX_TURNS = 12;
+let maxTurns = 12;
+let tradeCost = 20;
+let intelCost = 15;
+let currentLevel = 1;
+let level2Unlocked = false;
 const NODE_RADIUS = 28;
 
 const OWNER = {
@@ -194,7 +206,8 @@ function countByOwner(owner) {
 }
 
 function updateHUD() {
-  hudTurn.textContent = `${Math.min(turn, MAX_TURNS)} / ${MAX_TURNS}`;
+  hudLevel.textContent = currentLevel;
+  hudTurn.textContent = `${Math.min(turn, maxTurns)} / ${maxTurns}`;
   hudScore.textContent = score;
   hudInfluence.textContent = influence;
   hudGold.textContent = resources.gold;
@@ -715,7 +728,7 @@ function advanceTurn(messagePrefix) {
   turn += 1;
   influence += 1;
 
-  if (turn > MAX_TURNS || countByOwner(OWNER.RIVAL) === 0 || countByOwner(OWNER.PLAYER) === 0) {
+  if (turn > maxTurns || countByOwner(OWNER.RIVAL) === 0 || countByOwner(OWNER.PLAYER) === 0) {
     gameOver = true;
     const p = countByOwner(OWNER.PLAYER);
     const r = countByOwner(OWNER.RIVAL);
@@ -791,10 +804,26 @@ skipBtn.addEventListener("click", () => {
   advanceTurn("You gathered extra Influence.");
 });
 
-function restartGame() {
+function updateActionButtonLabels() {
+  document.querySelectorAll(".trade-btn[data-faction]").forEach((btn) => {
+    const f = FACTIONS.find((x) => x.id === btn.dataset.faction);
+    if (f) {
+      const shortName = f.name.split(" ")[0];
+      btn.textContent = `${shortName}: ${tradeCost} ${f.resource} → +${TRADE_GAIN} Inf`;
+    }
+  });
+  if (intelBtn) {
+    intelBtn.textContent = `Share Intel: ${intelCost} Info → Freeze Rival 1 Turn`;
+  }
+}
+
+function startLevel(level) {
+  currentLevel = level;
+  maxTurns = level === 1 ? 12 : 10;
+  tradeCost = level === 1 ? 20 : 30;
+  intelCost = level === 1 ? 15 : 25;
   turn = 1;
-  score = 0;
-  influence = 3;
+  influence = level === 1 ? 3 : 2;
   rivalFreezeTurns = 0;
   gameOver = false;
   hoveredId = null;
@@ -803,6 +832,7 @@ function restartGame() {
   mission = { aurelia: false, verdant: false, crimson: false, intel: false };
   updateTutorialUI();
   updateMissionUI();
+  updateActionButtonLabels();
   diplomat.x = 100;
   diplomat.y = 200;
   diplomat.targetX = 100;
@@ -810,11 +840,33 @@ function restartGame() {
   diplomat.facing = 1;
   resources = { gold: 0, food: 0, info: 0 };
   createMap();
+  if (level === 2) {
+    // Rival starts stronger with an extra eastern stronghold
+    nodes[7].owner = OWNER.RIVAL;
+    nextLevelBtn.style.display = "none";
+    statusMsg.textContent = "Level 2: High-Stakes Summit! Higher costs, 10 turns, and a stronger rival.";
+  } else {
+    statusMsg.textContent = "Select a neutral or rival region connected to yours.";
+  }
   initCollectibles();
-  statusMsg.textContent = "Select a neutral or rival region connected to yours.";
   updateHUD();
   draw();
 }
+
+function restartGame() {
+  if (currentLevel === 1) {
+    score = 0;
+    level2Unlocked = false;
+    nextLevelBtn.style.display = "none";
+  }
+  startLevel(currentLevel);
+}
+
+nextLevelBtn.addEventListener("click", () => {
+  if (level2Unlocked) {
+    startLevel(2);
+  }
+});
 
 restartBtn.addEventListener("click", restartGame);
 
@@ -829,17 +881,17 @@ document.querySelectorAll(".trade-btn").forEach((btn) => {
     if (!faction) return;
 
     const key = faction.resource === "Gold" ? "gold" : faction.resource === "Food" ? "food" : "info";
-    if (resources[key] < TRADE_COST) {
-      statusMsg.textContent = `Need ${TRADE_COST} ${faction.resource} to trade with ${faction.name} (you have ${resources[key]}).`;
+    if (resources[key] < tradeCost) {
+      statusMsg.textContent = `Need ${tradeCost} ${faction.resource} to trade with ${faction.name} (you have ${resources[key]}).`;
       return;
     }
 
-    resources[key] -= TRADE_COST;
+    resources[key] -= tradeCost;
     influence += TRADE_GAIN;
     score += 100;
     diplomat.targetX = faction.x;
     diplomat.targetY = faction.y;
-    statusMsg.textContent = `Traded ${TRADE_COST} ${faction.resource} with ${faction.name} for +${TRADE_GAIN} Influence and +100 pts!`;
+    statusMsg.textContent = `Traded ${tradeCost} ${faction.resource} with ${faction.name} for +${TRADE_GAIN} Influence and +100 pts!`;
     completeTutorialStep("traded");
     completeMissionStep(faction.id);
     updateHUD();
@@ -851,12 +903,12 @@ const INTEL_COST = 15;
 
 intelBtn.addEventListener("click", () => {
   if (gameOver) return;
-  if (resources.info < INTEL_COST) {
-    statusMsg.textContent = `Need ${INTEL_COST} Info to share intel (you have ${resources.info}).`;
+  if (resources.info < intelCost) {
+    statusMsg.textContent = `Need ${intelCost} Info to share intel (you have ${resources.info}).`;
     return;
   }
 
-  resources.info -= INTEL_COST;
+  resources.info -= intelCost;
   rivalFreezeTurns += 1;
   score += 150;
   statusMsg.textContent = `Intel exchanged! +150 pts. Rival frozen for ${rivalFreezeTurns} turn${rivalFreezeTurns > 1 ? "s" : ""}.`;
