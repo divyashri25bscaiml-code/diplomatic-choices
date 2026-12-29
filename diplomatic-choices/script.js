@@ -1004,6 +1004,11 @@ function startLevel(level) {
   mission = { aurelia: false, verdant: false, crimson: false, intel: false };
   updateTutorialUI();
   updateMissionUI();
+  if (level === 1) {
+    FACTIONS[0].resource = "Gold";
+    FACTIONS[1].resource = "Food";
+    FACTIONS[2].resource = "Info";
+  }
   updateActionButtonLabels();
   diplomat.x = 100;
   diplomat.y = 200;
