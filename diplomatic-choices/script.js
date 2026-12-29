@@ -34,6 +34,7 @@ let influence = 3;
 let rivalFreezeTurns = 0;
 let gameOver = false;
 let hoveredId = null;
+let activeFactionId = null;
 
 // Three competing factions with unique colors, positions, names, and resource requirements
 const FACTIONS = [
@@ -416,16 +417,17 @@ function draw() {
 
 function drawFactions() {
   for (const faction of FACTIONS) {
+    const isActive = faction.id === activeFactionId;
     ctx.save();
     ctx.translate(faction.x, faction.y);
 
     // Outer territory halo
     ctx.beginPath();
-    ctx.arc(0, 0, 26, 0, Math.PI * 2);
+    ctx.arc(0, 0, isActive ? 31 : 26, 0, Math.PI * 2);
     ctx.fillStyle = faction.fill;
     ctx.fill();
-    ctx.lineWidth = 1.5;
-    ctx.strokeStyle = faction.color;
+    ctx.lineWidth = isActive ? 3 : 1.5;
+    ctx.strokeStyle = isActive ? "#fde047" : faction.color;
     ctx.stroke();
 
     // Diamond emblem
@@ -559,12 +561,45 @@ function updateDiplomat(dt) {
   diplomat.y = Math.max(pad, Math.min(canvas.height - pad, diplomat.y));
 }
 
+function checkFactionCollision() {
+  const territoryRadius = 26;
+  let colliding = null;
+
+  for (const faction of FACTIONS) {
+    const dist = Math.hypot(diplomat.x - faction.x, diplomat.y - faction.y);
+    if (dist <= diplomat.radius + territoryRadius) {
+      colliding = faction;
+      break;
+    }
+  }
+
+  const nextId = colliding ? colliding.id : null;
+  if (nextId !== activeFactionId) {
+    activeFactionId = nextId;
+    if (colliding && !gameOver) {
+      const key =
+        colliding.resource === "Gold"
+          ? "gold"
+          : colliding.resource === "Food"
+          ? "food"
+          : "info";
+      const have = resources[key];
+      if (have >= TRADE_COST) {
+        statusMsg.textContent = `Reached ${colliding.name}! You have ${have} ${colliding.resource} — use the Trade bar to exchange for +${TRADE_GAIN} Influence.`;
+      } else {
+        statusMsg.textContent = `Reached ${colliding.name}. Needs ${TRADE_COST} ${colliding.resource} to trade (you have ${have}).`;
+      }
+    }
+  }
+}
+
 function gameLoop(now) {
   const dt = Math.min(0.05, (now - lastTime) / 1000);
   lastTime = now;
 
   updateDiplomat(dt);
   checkResourceCollection();
+  checkFactionCollision();
   draw();
   requestAnimationFrame(gameLoop);
 }
@@ -703,6 +738,7 @@ function restartGame() {
   rivalFreezeTurns = 0;
   gameOver = false;
   hoveredId = null;
+  activeFactionId = null;
   diplomat.x = 100;
   diplomat.y = 200;
   diplomat.targetX = 100;
