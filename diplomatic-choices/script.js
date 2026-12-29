@@ -5,6 +5,7 @@ const hudLevel = document.getElementById("hud-level");
 const hudTime = document.getElementById("hud-time");
 const hudTurn = document.getElementById("hud-turn");
 const hudScore = document.getElementById("hud-score");
+const hudTrades = document.getElementById("hud-trades");
 const hudInfluence = document.getElementById("hud-influence");
 const hudGold = document.getElementById("hud-gold");
 const hudFood = document.getElementById("hud-food");
@@ -100,6 +101,7 @@ let nodes = [];
 let edges = [];
 let turn = 1;
 let score = 0;
+let completedTrades = 0;
 let influence = 3;
 let rivalFreezeTurns = 0;
 let gameOver = false;
@@ -216,6 +218,7 @@ function updateHUD() {
   hudTime.textContent = `${Math.ceil(timeLeft)}s`;
   hudTurn.textContent = `${Math.min(turn, maxTurns)} / ${maxTurns}`;
   hudScore.textContent = score;
+  hudTrades.textContent = completedTrades;
   hudInfluence.textContent = influence;
   hudGold.textContent = resources.gold;
   hudFood.textContent = resources.food;
@@ -1008,6 +1011,7 @@ function startLevel(level) {
 function restartGame() {
   if (currentLevel === 1) {
     score = 0;
+    completedTrades = 0;
     level2Unlocked = false;
     nextLevelBtn.style.display = "none";
   }
@@ -1055,6 +1059,7 @@ document.querySelectorAll(".trade-btn").forEach((btn) => {
     }
     influence += gainedInf;
     score += 100;
+    completedTrades += 1;
     diplomat.targetX = faction.x;
     diplomat.targetY = faction.y;
     statusMsg.textContent = `Traded ${tradeCost} ${faction.resource}${tradeNote} with ${faction.name} for +${gainedInf} Influence and +100 pts!`;
