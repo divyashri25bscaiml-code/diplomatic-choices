@@ -39,7 +39,14 @@
         <span class="tutorial-step" id="mis-crimson">Crimson (Info)</span>
         <span class="tutorial-step" id="mis-intel">Share Intel</span>
       </div>
-      <canvas id="gameCanvas" width="760" height="400"></canvas>
+      <div class="canvas-wrap">
+        <canvas id="gameCanvas" width="760" height="400"></canvas>
+        <div class="end-overlay hidden" id="end-overlay" role="dialog" aria-live="polite">
+          <h2 id="end-title">Victory!</h2>
+          <p id="end-summary">You completed the diplomatic mission.</p>
+          <button id="overlay-restart-btn" class="btn" type="button">Play Again</button>
+        </div>
+      </div>
       <div class="controls">
         <span id="status-msg" class="status-msg">Select a neutral or rival region connected to yours.</span>
         <div style="display:flex; gap:0.5rem;">

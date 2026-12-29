@@ -16,6 +16,25 @@ const statusMsg = document.getElementById("status-msg");
 const restartBtn = document.getElementById("restart-btn");
 const nextLevelBtn = document.getElementById("next-level-btn");
 const skipBtn = document.getElementById("skip-btn");
+const endOverlay = document.getElementById("end-overlay");
+const endTitle = document.getElementById("end-title");
+const endSummary = document.getElementById("end-summary");
+const overlayRestartBtn = document.getElementById("overlay-restart-btn");
+
+function showEndOverlay(outcome, title, message) {
+  gameOver = true;
+  endOverlay.classList.remove("hidden", "win", "lose");
+  if (outcome === "win") endOverlay.classList.add("win");
+  else if (outcome === "lose") endOverlay.classList.add("lose");
+  endTitle.textContent = title;
+  endSummary.textContent = `${message} Final Score: ${score} | Trades: ${completedTrades} | Level: ${currentLevel}`;
+  statusMsg.textContent = title;
+}
+
+function hideEndOverlay() {
+  endOverlay.classList.add("hidden");
+  endOverlay.classList.remove("win", "lose");
+}
 const tutMoveEl = document.getElementById("tut-move");
 const tutCollectEl = document.getElementById("tut-collect");
 const tutTradeEl = document.getElementById("tut-trade");
@@ -800,8 +819,7 @@ function gameLoop(now) {
     timeLeft = Math.max(0, timeLeft - dt);
     hudTime.textContent = `${Math.ceil(timeLeft)}s`;
     if (timeLeft <= 0) {
-      gameOver = true;
-      statusMsg.textContent = "Time's Up! You didn't complete all diplomatic trades in time.";
+      showEndOverlay("lose", "Time's Up!", "You didn't complete all diplomatic trades before time ran out.");
     }
   }
 
@@ -882,12 +900,11 @@ function advanceTurn(messagePrefix) {
   }
 
   if (turn > maxTurns || countByOwner(OWNER.RIVAL) === 0 || countByOwner(OWNER.PLAYER) === 0) {
-    gameOver = true;
     const p = countByOwner(OWNER.PLAYER);
     const r = countByOwner(OWNER.RIVAL);
-    if (p > r) statusMsg.textContent = `Victory! You control ${p} regions vs ${r}.`;
-    else if (r > p) statusMsg.textContent = `Defeat! Rival controls ${r} regions vs ${p}.`;
-    else statusMsg.textContent = `Stalemate! Both nations control ${p} regions.`;
+    if (p > r) showEndOverlay("win", "Victory!", `You control ${p} regions vs ${r}.`);
+    else if (r > p) showEndOverlay("lose", "Defeat", `Rival controls ${r} regions vs ${p}.`);
+    else showEndOverlay("draw", "Stalemate", `Both nations control ${p} regions.`);
   } else {
     statusMsg.textContent = `${messagePrefix} ${rivalMsg}${shiftMsg}`;
   }
@@ -980,6 +997,7 @@ function startLevel(level) {
   influence = level === 1 ? 3 : 2;
   rivalFreezeTurns = 0;
   gameOver = false;
+  hideEndOverlay();
   hoveredId = null;
   activeFactionId = null;
   tutorial = { moved: false, collected: false, traded: false };
@@ -1025,6 +1043,13 @@ nextLevelBtn.addEventListener("click", () => {
 });
 
 restartBtn.addEventListener("click", restartGame);
+overlayRestartBtn.addEventListener("click", () => {
+  score = 0;
+  completedTrades = 0;
+  level2Unlocked = false;
+  nextLevelBtn.style.display = "none";
+  startLevel(1);
+});
 
 const TRADE_COST = 20;
 const TRADE_GAIN = 2;
