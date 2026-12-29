@@ -3,43 +3,40 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Diplomatic Choices</title>
+  <title>Diplomatic Choices — 2D Strategy</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <main class="game-container">
+  <main class="screen">
     <header class="header">
       <h1>Diplomatic Choices</h1>
-      <p class="subtitle">Balance Trust, Economy, and Security to keep your nation thriving.</p>
+      <div class="hud">
+        <span>Turn: <strong id="hud-turn">1 / 12</strong></span>
+        <span>Influence: <strong id="hud-influence">3</strong></span>
+        <span>Your Regions: <strong id="hud-player">1</strong></span>
+        <span>Rival Regions: <strong id="hud-rival">1</strong></span>
+      </div>
     </header>
 
-    <section class="stats" aria-label="National Stats">
-      <div class="stat">
-        <span class="stat-label">Trust</span>
-        <span class="stat-value" id="stat-trust">50</span>
-      </div>
-      <div class="stat">
-        <span class="stat-label">Economy</span>
-        <span class="stat-value" id="stat-economy">50</span>
-      </div>
-      <div class="stat">
-        <span class="stat-label">Security</span>
-        <span class="stat-value" id="stat-security">50</span>
+    <section class="game-area">
+      <canvas id="gameCanvas" width="760" height="400"></canvas>
+      <div class="controls">
+        <span id="status-msg" class="status-msg">Select a neutral or rival region connected to yours.</span>
+        <button id="restart-btn" class="btn" type="button">Restart</button>
       </div>
     </section>
 
-    <section class="card" id="scenario-card">
-      <p class="round-indicator" id="round-indicator">Round 1 of 3</p>
-      <h2 class="scenario-title" id="scenario-title">Loading...</h2>
-      <p class="scenario-text" id="scenario-text"></p>
-      <div class="choices" id="choices-container"></div>
-    </section>
-
-    <section class="card hidden" id="end-card">
-      <h2 class="scenario-title" id="end-title">Term Complete</h2>
-      <p class="scenario-text" id="end-summary"></p>
-      <button class="btn primary" id="restart-btn" type="button">Play Again</button>
-    </section>
+    <footer class="instructions">
+      <h2>How to Play</h2>
+      <p>
+        Click a <strong>neutral (gray)</strong> region connected to your <strong>blue</strong> territory to claim it
+        (costs <strong>1 Influence</strong>). Click a connected <strong>rival (red)</strong> region to contest it
+        (costs <strong>2 Influence</strong>). You gain <strong>+1 Influence</strong> per turn, plus
+        <strong>+1 bonus</strong> for each turn you wait by clicking <em>Skip / Gather</em> — or just control more
+        regions than the rival after 12 turns to win!
+      </p>
+      <button id="skip-btn" class="btn secondary" type="button">Skip / Gather (+2 Influence)</button>
+    </footer>
   </main>
 
   <script src="script.js"></script>

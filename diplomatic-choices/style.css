@@ -1,11 +1,11 @@
 :root {
   --bg: #0f172a;
-  --card: #1e293b;
+  --panel: #1e293b;
+  --border: #334155;
   --text: #f1f5f9;
   --muted: #94a3b8;
   --accent: #38bdf8;
   --accent-hover: #0ea5e9;
-  --border: #334155;
 }
 
 * {
@@ -14,132 +14,143 @@
   padding: 0;
 }
 
+html,
 body {
-  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  background-color: var(--bg);
+  height: 100%;
+  background: var(--bg);
   color: var(--text);
-  min-height: 100vh;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+body {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 1.5rem;
+  padding: 1rem;
 }
 
-.game-container {
+.screen {
   width: 100%;
-  max-width: 640px;
+  max-width: 820px;
   display: flex;
   flex-direction: column;
-  gap: 1.25rem;
-}
-
-.header {
-  text-align: center;
-}
-
-.header h1 {
-  font-size: 2rem;
-  letter-spacing: 0.02em;
-  margin-bottom: 0.35rem;
-}
-
-.subtitle {
-  color: var(--muted);
-  font-size: 0.95rem;
-}
-
-.stats {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
   gap: 0.75rem;
 }
 
-.stat {
-  background: var(--card);
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  background: var(--panel);
   border: 1px solid var(--border);
   border-radius: 10px;
-  padding: 0.85rem;
-  text-align: center;
+  padding: 0.7rem 1rem;
 }
 
-.stat-label {
-  display: block;
-  font-size: 0.8rem;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
+.header h1 {
+  font-size: 1.35rem;
+  letter-spacing: 0.02em;
+}
+
+.hud {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.9rem;
+  font-size: 0.9rem;
   color: var(--muted);
-  margin-bottom: 0.25rem;
 }
 
-.stat-value {
-  font-size: 1.5rem;
-  font-weight: 700;
+.hud strong {
+  color: var(--text);
+}
+
+.game-area {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 0.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+canvas {
+  width: 100%;
+  height: auto;
+  display: block;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: #0b1220;
+  cursor: pointer;
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.status-msg {
+  font-size: 0.9rem;
+  color: #cbd5e1;
+}
+
+.btn {
+  padding: 0.45rem 0.9rem;
+  border-radius: 6px;
+  border: 1px solid var(--accent);
+  background: var(--accent);
+  color: #0f172a;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.btn:hover {
+  background: var(--accent-hover);
+}
+
+.btn.secondary {
+  background: transparent;
   color: var(--accent);
 }
 
-.card {
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 1.5rem;
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
+.btn.secondary:hover {
+  background: rgba(56, 189, 248, 0.12);
 }
 
-.round-indicator {
-  font-size: 0.85rem;
-  color: var(--muted);
+.instructions {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 0.75rem 1rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+}
+
+.instructions h2 {
+  width: 100%;
+  font-size: 0.95rem;
+  color: var(--accent);
   text-transform: uppercase;
   letter-spacing: 0.05em;
 }
 
-.scenario-title {
-  font-size: 1.35rem;
+.instructions p {
+  flex: 1;
+  min-width: 260px;
+  font-size: 0.85rem;
+  line-height: 1.45;
+  color: var(--muted);
 }
 
-.scenario-text {
-  color: #cbd5e1;
-  line-height: 1.6;
-}
-
-.choices {
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-  margin-top: 0.5rem;
-}
-
-.btn {
-  width: 100%;
-  padding: 0.85rem 1rem;
-  border-radius: 8px;
-  border: 1px solid var(--border);
-  background: #0f172a;
+.instructions strong {
   color: var(--text);
-  font-size: 0.95rem;
-  text-align: left;
-  cursor: pointer;
-  transition: border-color 0.15s ease, background-color 0.15s ease;
-}
-
-.btn:hover {
-  border-color: var(--accent);
-  background: #172554;
-}
-
-.btn.primary {
-  background: var(--accent);
-  color: #0f172a;
-  font-weight: 600;
-  text-align: center;
-  border-color: var(--accent);
-}
-
-.btn.primary:hover {
-  background: var(--accent-hover);
-}
-
-.hidden {
-  display: none;
 }
