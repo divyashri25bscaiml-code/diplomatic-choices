@@ -82,24 +82,158 @@ function updateHUD() {
   hudRival.textContent = countByOwner(OWNER.RIVAL);
 }
 
-function draw() {
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
+function drawPolygon(points, fill, stroke, lineWidth = 2) {
+  ctx.beginPath();
+  ctx.moveTo(points[0][0], points[0][1]);
+  for (let i = 1; i < points.length; i++) {
+    ctx.lineTo(points[i][0], points[i][1]);
+  }
+  ctx.closePath();
+  ctx.fillStyle = fill;
+  ctx.fill();
+  ctx.strokeStyle = stroke;
+  ctx.lineWidth = lineWidth;
+  ctx.stroke();
+}
 
-  // Subtle background grid
-  ctx.strokeStyle = "rgba(148, 163, 184, 0.08)";
+function drawCompassRose(cx, cy, r) {
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.strokeStyle = "rgba(148, 163, 184, 0.25)";
+  ctx.fillStyle = "rgba(148, 163, 184, 0.25)";
+  ctx.lineWidth = 1.2;
+
+  ctx.beginPath();
+  ctx.arc(0, 0, r, 0, Math.PI * 2);
+  ctx.stroke();
+
+  for (let i = 0; i < 4; i++) {
+    ctx.save();
+    ctx.rotate((i * Math.PI) / 2);
+    ctx.beginPath();
+    ctx.moveTo(0, -r - 4);
+    ctx.lineTo(4, 0);
+    ctx.lineTo(0, -3);
+    ctx.closePath();
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(0, -r - 4);
+    ctx.lineTo(-4, 0);
+    ctx.lineTo(0, -3);
+    ctx.closePath();
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  ctx.font = "600 9px system-ui, sans-serif";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText("N", 0, -r - 11);
+  ctx.restore();
+}
+
+function drawWorldMapBackground() {
+  // Deep ocean radial gradient
+  const ocean = ctx.createRadialGradient(
+    canvas.width / 2,
+    canvas.height / 2,
+    80,
+    canvas.width / 2,
+    canvas.height / 2,
+    canvas.width * 0.7
+  );
+  ocean.addColorStop(0, "#10233d");
+  ocean.addColorStop(1, "#07111f");
+  ctx.fillStyle = ocean;
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  // Latitude / Longitude graticule
+  ctx.strokeStyle = "rgba(148, 163, 184, 0.1)";
   ctx.lineWidth = 1;
-  for (let x = 0; x < canvas.width; x += 40) {
+  ctx.setLineDash([4, 6]);
+  for (let x = 60; x < canvas.width; x += 80) {
     ctx.beginPath();
     ctx.moveTo(x, 0);
     ctx.lineTo(x, canvas.height);
     ctx.stroke();
   }
-  for (let y = 0; y < canvas.height; y += 40) {
+  for (let y = 50; y < canvas.height; y += 75) {
     ctx.beginPath();
     ctx.moveTo(0, y);
     ctx.lineTo(canvas.width, y);
     ctx.stroke();
   }
+  ctx.setLineDash([]);
+
+  // Western Continent — Azure Republic (Player)
+  drawPolygon(
+    [
+      [28, 105], [75, 58], [160, 46], [235, 62], [295, 118],
+      [285, 175], [312, 232], [290, 325], [225, 368], [128, 360],
+      [58, 310], [26, 235], [40, 165],
+    ],
+    "rgba(14, 116, 174, 0.24)",
+    "rgba(56, 189, 248, 0.45)",
+    2
+  );
+
+  // Central Heartland — Free States (Neutral)
+  drawPolygon(
+    [
+      [325, 86], [395, 60], [458, 86], [478, 152], [468, 225],
+      [482, 286], [442, 342], [358, 338], [326, 272], [340, 195],
+      [318, 140],
+    ],
+    "rgba(100, 116, 139, 0.24)",
+    "rgba(148, 163, 184, 0.4)",
+    1.8
+  );
+
+  // Eastern Continent — Crimson Empire (Rival)
+  drawPolygon(
+    [
+      [496, 62], [568, 44], [652, 58], [728, 112], [740, 200],
+      [726, 290], [666, 354], [564, 364], [496, 326], [486, 245],
+      [498, 165],
+    ],
+    "rgba(185, 28, 28, 0.24)",
+    "rgba(248, 113, 113, 0.45)",
+    2
+  );
+
+  // Small decorative islands
+  drawPolygon(
+    [[148, 38], [182, 28], [198, 42], [166, 48]],
+    "rgba(56, 189, 248, 0.16)",
+    "rgba(56, 189, 248, 0.3)",
+    1
+  );
+  drawPolygon(
+    [[575, 376], [618, 370], [634, 384], [590, 388]],
+    "rgba(248, 113, 113, 0.16)",
+    "rgba(248, 113, 113, 0.3)",
+    1
+  );
+
+  // Faction watermarks
+  ctx.font = "700 11px system-ui, sans-serif";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillStyle = "rgba(125, 211, 252, 0.42)";
+  ctx.fillText("AZURE REPUBLIC", 112, 34);
+  ctx.fillStyle = "rgba(203, 213, 225, 0.38)";
+  ctx.fillText("FREE STATES", 398, 34);
+  ctx.fillStyle = "rgba(252, 165, 165, 0.42)";
+  ctx.fillText("CRIMSON EMPIRE", 648, 34);
+
+  // Compass rose in lower-left ocean
+  drawCompassRose(58, 358, 18);
+}
+
+function draw() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  drawWorldMapBackground();
 
   // Draw trade/diplomacy routes
   for (const [a, b] of edges) {
