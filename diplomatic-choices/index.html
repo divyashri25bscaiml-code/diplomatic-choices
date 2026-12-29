@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Diplomatic Choices — 2D Strategy</title>
+  <title>Diplomatic Choices</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
@@ -12,67 +12,40 @@
       <h1>Diplomatic Choices</h1>
       <div class="hud">
         <span>Level: <strong id="hud-level">1</strong></span>
-        <span class="timer-badge">Time: <strong id="hud-time">90s</strong></span>
-        <span>Turn: <strong id="hud-turn">1 / 12</strong></span>
+        <span class="timer-badge" id="timer-badge">Time: <strong id="hud-time">60s</strong></span>
         <span>Score: <strong id="hud-score">0</strong></span>
-        <span>Trades: <strong id="hud-trades">0</strong></span>
-        <span>Influence: <strong id="hud-influence">3</strong></span>
-        <span>Gold: <strong id="hud-gold">0</strong></span>
-        <span>Food: <strong id="hud-food">0</strong></span>
-        <span>Info: <strong id="hud-info">0</strong></span>
-        <span>You: <strong id="hud-player">1</strong></span>
-        <span>Rival: <strong id="hud-rival">1</strong></span>
+        <span>Done: <strong id="hud-done">0 / 3</strong></span>
+        <span class="res gold">G: <strong id="hud-gold">0</strong></span>
+        <span class="res food">F: <strong id="hud-food">0</strong></span>
+        <span class="res info">I: <strong id="hud-info">0</strong></span>
       </div>
     </header>
 
     <section class="game-area">
-      <div class="tutorial-bar" id="tutorial-bar">
-        <span class="tutorial-title">Level 1 Tutorial:</span>
-        <span class="tutorial-step" id="tut-move">1. Move (WASD / Arrows)</span>
-        <span class="tutorial-step" id="tut-collect">2. Collect Resource</span>
-        <span class="tutorial-step" id="tut-trade">3. Trade with Faction</span>
-      </div>
-      <div class="tutorial-bar" id="mission-bar">
-        <span class="tutorial-title">Mission:</span>
-        <span class="tutorial-step" id="mis-aurelia">Aurelia (Gold)</span>
-        <span class="tutorial-step" id="mis-verdant">Verdant (Food)</span>
-        <span class="tutorial-step" id="mis-crimson">Crimson (Info)</span>
-        <span class="tutorial-step" id="mis-intel">Share Intel</span>
-      </div>
       <div class="canvas-wrap">
         <canvas id="gameCanvas" width="760" height="400"></canvas>
         <div class="end-overlay hidden" id="end-overlay" role="dialog" aria-live="polite">
-          <h2 id="end-title">Victory!</h2>
-          <p id="end-summary">You completed the diplomatic mission.</p>
-          <button id="overlay-restart-btn" class="btn" type="button">Play Again</button>
+          <h2 id="end-title">You Win!</h2>
+          <p id="end-summary"></p>
+          <div class="overlay-actions">
+            <button id="next-level-btn" class="btn hidden" type="button">Start Level 2 →</button>
+            <button id="overlay-restart-btn" class="btn secondary" type="button">Play Again</button>
+          </div>
         </div>
       </div>
+
       <div class="controls">
-        <span id="status-msg" class="status-msg">Select a neutral or rival region connected to yours.</span>
-        <div style="display:flex; gap:0.5rem;">
-          <button id="next-level-btn" class="btn secondary" type="button" style="display:none;">Start Level 2 →</button>
-          <button id="restart-btn" class="btn" type="button">Restart</button>
-        </div>
-      </div>
-      <div class="trade-panel" aria-label="Faction Trade">
-        <span class="trade-label">Trade:</span>
-        <button class="btn trade-btn" data-faction="aurelia" type="button">Aurelia: 20 Gold → +2 Inf</button>
-        <button class="btn trade-btn" data-faction="verdant" type="button">Verdant: 20 Food → +2 Inf</button>
-        <button class="btn trade-btn" data-faction="crimson" type="button">Crimson: 20 Info → +2 Inf</button>
-        <button class="btn trade-btn" id="intel-btn" type="button">Share Intel: 15 Info → Freeze Rival 1 Turn</button>
+        <span id="status-msg" class="status-msg">Collect G, F, and I tokens — then walk into each faction!</span>
+        <button id="restart-btn" class="btn" type="button">Restart</button>
       </div>
     </section>
 
     <footer class="instructions">
-      <h2>How to Play</h2>
       <p>
-        Move your <strong>Diplomat</strong> around the map with <strong>Arrow Keys</strong> or <strong>WASD</strong>.
-        Click a <strong>neutral (gray)</strong> region connected to your <strong>blue</strong> territory to claim it
-        (costs <strong>1 Influence</strong>). Click a connected <strong>rival (red)</strong> region to contest it
-        (costs <strong>2 Influence</strong>). Gain <strong>+1 Influence</strong> per turn, or click
-        <em>Skip / Gather</em> for extra Influence. Control more regions than the rival after 12 turns to win!
+        <strong>How to Play:</strong> Move with <strong>Arrow Keys / WASD</strong> (or <strong>click</strong> on the map).
+        Collect <strong>Gold (G)</strong>, <strong>Food (F)</strong>, and <strong>Info (I)</strong>, then walk into each
+        matching faction hub to deliver automatically. Avoid the orange patrol triangles and finish before time runs out!
       </p>
-      <button id="skip-btn" class="btn secondary" type="button">Skip / Gather (+2 Influence)</button>
     </footer>
   </main>
 

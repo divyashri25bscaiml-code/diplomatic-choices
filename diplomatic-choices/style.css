@@ -42,7 +42,7 @@ body {
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 0.5rem;
+  gap: 0.6rem;
   background: var(--panel);
   border: 1px solid var(--border);
   border-radius: 10px;
@@ -51,13 +51,13 @@ body {
 
 .header h1 {
   font-size: 1.35rem;
-  letter-spacing: 0.02em;
 }
 
 .hud {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.9rem;
+  align-items: center;
+  gap: 0.7rem;
   font-size: 0.9rem;
   color: var(--muted);
 }
@@ -89,6 +89,10 @@ body {
   color: #fca5a5;
 }
 
+.res.gold strong { color: #fbbf24; }
+.res.food strong { color: #4ade80; }
+.res.info strong { color: #38bdf8; }
+
 .game-area {
   background: var(--panel);
   border: 1px solid var(--border);
@@ -99,40 +103,18 @@ body {
   gap: 0.6rem;
 }
 
-.tutorial-bar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.6rem;
-  padding: 0.45rem 0.7rem;
-  background: #0f172a;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  font-size: 0.8rem;
-}
-
-.tutorial-title {
-  font-weight: 700;
-  color: var(--accent);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-}
-
-.tutorial-step {
-  color: var(--muted);
-  padding: 0.15rem 0.5rem;
-  border-radius: 5px;
-  border: 1px solid var(--border);
-}
-
-.tutorial-step.done {
-  color: #4ade80;
-  border-color: #4ade80;
-  background: rgba(74, 222, 128, 0.1);
-}
-
 .canvas-wrap {
   position: relative;
+}
+
+canvas {
+  width: 100%;
+  height: auto;
+  display: block;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: #0b1220;
+  cursor: pointer;
 }
 
 .end-overlay {
@@ -150,38 +132,26 @@ body {
   padding: 1.5rem;
 }
 
-.end-overlay.hidden {
+.end-overlay.hidden,
+.hidden {
   display: none;
 }
 
 .end-overlay h2 {
   font-size: 2rem;
-  letter-spacing: 0.03em;
 }
 
-.end-overlay.win h2 {
-  color: #4ade80;
-}
-
-.end-overlay.lose h2 {
-  color: #f87171;
-}
+.end-overlay.win h2 { color: #4ade80; }
+.end-overlay.lose h2 { color: #f87171; }
 
 .end-overlay p {
   color: #cbd5e1;
   font-size: 0.95rem;
-  max-width: 420px;
-  line-height: 1.5;
 }
 
-canvas {
-  width: 100%;
-  height: auto;
-  display: block;
-  border-radius: 8px;
-  border: 1px solid var(--border);
-  background: #0b1220;
-  cursor: pointer;
+.overlay-actions {
+  display: flex;
+  gap: 0.6rem;
 }
 
 .controls {
@@ -197,7 +167,7 @@ canvas {
 }
 
 .btn {
-  padding: 0.45rem 0.9rem;
+  padding: 0.45rem 0.95rem;
   border-radius: 6px;
   border: 1px solid var(--accent);
   background: var(--accent);
@@ -218,66 +188,14 @@ canvas {
 }
 
 .btn.secondary:hover {
-  background: rgba(56, 189, 248, 0.12);
+  background: rgba(56, 189, 248, 0.14);
 }
-
-.trade-panel {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem;
-  padding-top: 0.45rem;
-  border-top: 1px solid var(--border);
-}
-
-.trade-label {
-  font-size: 0.85rem;
-  font-weight: 600;
-  color: var(--muted);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-}
-
-.trade-btn {
-  background: #0f172a;
-  color: var(--text);
-  border-color: var(--border);
-  font-size: 0.8rem;
-  padding: 0.35rem 0.7rem;
-}
-
-.trade-btn:hover {
-  background: #172554;
-  border-color: var(--accent);
-}
-
-.trade-btn[data-faction="aurelia"]:hover { border-color: #38bdf8; }
-.trade-btn[data-faction="verdant"]:hover { border-color: #34d399; }
-.trade-btn[data-faction="crimson"]:hover { border-color: #f87171; }
 
 .instructions {
   background: var(--panel);
   border: 1px solid var(--border);
   border-radius: 10px;
-  padding: 0.75rem 1rem;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.6rem;
-}
-
-.instructions h2 {
-  width: 100%;
-  font-size: 0.95rem;
-  color: var(--accent);
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-}
-
-.instructions p {
-  flex: 1;
-  min-width: 260px;
+  padding: 0.7rem 1rem;
   font-size: 0.85rem;
   line-height: 1.45;
   color: var(--muted);
