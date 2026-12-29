@@ -31,6 +31,20 @@ let influence = 3;
 let gameOver = false;
 let hoveredId = null;
 
+// Player diplomat character
+const diplomat = {
+  x: 100,
+  y: 200,
+  targetX: 100,
+  targetY: 200,
+  speed: 190,
+  radius: 13,
+  facing: 1,
+};
+
+const keys = {};
+let lastTime = performance.now();
+
 function createMap() {
   nodes = [
     { id: 0, name: "Westford", x: 100, y: 200, owner: OWNER.PLAYER },
@@ -288,6 +302,101 @@ function draw() {
     ctx.textBaseline = "middle";
     ctx.fillText(node.name, node.x, node.y + NODE_RADIUS + 14);
   }
+
+  drawDiplomat();
+}
+
+function drawDiplomat() {
+  const { x, y, radius, facing } = diplomat;
+
+  ctx.save();
+  ctx.translate(x, y);
+
+  // Soft gold aura ring
+  ctx.beginPath();
+  ctx.arc(0, 0, radius + 6, 0, Math.PI * 2);
+  ctx.fillStyle = "rgba(250, 204, 21, 0.16)";
+  ctx.fill();
+
+  // Ground shadow
+  ctx.beginPath();
+  ctx.ellipse(0, radius + 2, 10, 4, 0, 0, Math.PI * 2);
+  ctx.fillStyle = "rgba(0, 0, 0, 0.45)";
+  ctx.fill();
+
+  // Cloak / suit body
+  ctx.beginPath();
+  ctx.arc(0, 0, radius, 0, Math.PI * 2);
+  ctx.fillStyle = "#0f172a";
+  ctx.fill();
+  ctx.lineWidth = 2.5;
+  ctx.strokeStyle = "#facc15";
+  ctx.stroke();
+
+  // Diplomatic sash
+  ctx.strokeStyle = "#38bdf8";
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(-6 * facing, -5);
+  ctx.lineTo(6 * facing, 7);
+  ctx.stroke();
+
+  // Head
+  ctx.beginPath();
+  ctx.arc(0, -4, 5, 0, Math.PI * 2);
+  ctx.fillStyle = "#fde68a";
+  ctx.fill();
+
+  // Briefcase / treaty scroll dot
+  ctx.fillStyle = "#f59e0b";
+  ctx.fillRect(6 * facing - 3, 2, 6, 5);
+
+  ctx.restore();
+}
+
+function updateDiplomat(dt) {
+  let vx = 0;
+  let vy = 0;
+
+  if (keys["ArrowUp"] || keys["w"] || keys["W"]) vy -= 1;
+  if (keys["ArrowDown"] || keys["s"] || keys["S"]) vy += 1;
+  if (keys["ArrowLeft"] || keys["a"] || keys["A"]) vx -= 1;
+  if (keys["ArrowRight"] || keys["d"] || keys["D"]) vx += 1;
+
+  if (vx !== 0 || vy !== 0) {
+    const len = Math.hypot(vx, vy);
+    vx /= len;
+    vy /= len;
+    diplomat.x += vx * diplomat.speed * dt;
+    diplomat.y += vy * diplomat.speed * dt;
+    diplomat.targetX = diplomat.x;
+    diplomat.targetY = diplomat.y;
+    if (vx !== 0) diplomat.facing = vx > 0 ? 1 : -1;
+  } else {
+    const dx = diplomat.targetX - diplomat.x;
+    const dy = diplomat.targetY - diplomat.y;
+    const dist = Math.hypot(dx, dy);
+    if (dist > 2) {
+      const step = Math.min(dist, diplomat.speed * dt);
+      diplomat.x += (dx / dist) * step;
+      diplomat.y += (dy / dist) * step;
+      if (Math.abs(dx) > 0.5) diplomat.facing = dx > 0 ? 1 : -1;
+    }
+  }
+
+  // Keep diplomat inside the arena
+  const pad = diplomat.radius + 6;
+  diplomat.x = Math.max(pad, Math.min(canvas.width - pad, diplomat.x));
+  diplomat.y = Math.max(pad, Math.min(canvas.height - pad, diplomat.y));
+}
+
+function gameLoop(now) {
+  const dt = Math.min(0.05, (now - lastTime) / 1000);
+  lastTime = now;
+
+  updateDiplomat(dt);
+  draw();
+  requestAnimationFrame(gameLoop);
 }
 
 function getNodeAt(x, y) {
@@ -391,7 +500,20 @@ canvas.addEventListener("click", (event) => {
 
   influence -= cost;
   node.owner = OWNER.PLAYER;
+  diplomat.targetX = node.x;
+  diplomat.targetY = node.y;
   advanceTurn(`You claimed ${node.name}.`);
+});
+
+window.addEventListener("keydown", (event) => {
+  if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(event.key)) {
+    event.preventDefault();
+  }
+  keys[event.key] = true;
+});
+
+window.addEventListener("keyup", (event) => {
+  keys[event.key] = false;
 });
 
 skipBtn.addEventListener("click", () => {
@@ -405,6 +527,11 @@ function restartGame() {
   influence = 3;
   gameOver = false;
   hoveredId = null;
+  diplomat.x = 100;
+  diplomat.y = 200;
+  diplomat.targetX = 100;
+  diplomat.targetY = 200;
+  diplomat.facing = 1;
   createMap();
   statusMsg.textContent = "Select a neutral or rival region connected to yours.";
   updateHUD();
@@ -414,3 +541,4 @@ function restartGame() {
 restartBtn.addEventListener("click", restartGame);
 
 restartGame();
+requestAnimationFrame(gameLoop);
