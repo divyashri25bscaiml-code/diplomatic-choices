@@ -11,6 +11,31 @@ const hudRival = document.getElementById("hud-rival");
 const statusMsg = document.getElementById("status-msg");
 const restartBtn = document.getElementById("restart-btn");
 const skipBtn = document.getElementById("skip-btn");
+const tutMoveEl = document.getElementById("tut-move");
+const tutCollectEl = document.getElementById("tut-collect");
+const tutTradeEl = document.getElementById("tut-trade");
+
+let tutorial = { moved: false, collected: false, traded: false };
+
+function updateTutorialUI() {
+  tutMoveEl.classList.toggle("done", tutorial.moved);
+  tutMoveEl.textContent = `${tutorial.moved ? "✓ " : ""}1. Move (WASD / Arrows)`;
+
+  tutCollectEl.classList.toggle("done", tutorial.collected);
+  tutCollectEl.textContent = `${tutorial.collected ? "✓ " : ""}2. Collect Resource`;
+
+  tutTradeEl.classList.toggle("done", tutorial.traded);
+  tutTradeEl.textContent = `${tutorial.traded ? "✓ " : ""}3. Trade with Faction`;
+}
+
+function completeTutorialStep(step) {
+  if (tutorial[step]) return;
+  tutorial[step] = true;
+  updateTutorialUI();
+  if (tutorial.moved && tutorial.collected && tutorial.traded) {
+    statusMsg.textContent = "Tutorial Complete! You mastered movement, resources, and trading.";
+  }
+}
 
 const MAX_TURNS = 12;
 const NODE_RADIUS = 28;
@@ -197,6 +222,7 @@ function checkResourceCollection() {
     if (dist <= diplomat.radius + item.radius) {
       resources[item.type.key] += item.type.amount;
       statusMsg.textContent = `Collected +${item.type.amount} ${item.type.label}!`;
+      completeTutorialStep("collected");
       collectibles[i] = spawnCollectible(item.type);
       updateHUD();
     }
@@ -543,6 +569,7 @@ function updateDiplomat(dt) {
     diplomat.targetX = diplomat.x;
     diplomat.targetY = diplomat.y;
     if (vx !== 0) diplomat.facing = vx > 0 ? 1 : -1;
+    completeTutorialStep("moved");
   } else {
     const dx = diplomat.targetX - diplomat.x;
     const dy = diplomat.targetY - diplomat.y;
@@ -739,6 +766,8 @@ function restartGame() {
   gameOver = false;
   hoveredId = null;
   activeFactionId = null;
+  tutorial = { moved: false, collected: false, traded: false };
+  updateTutorialUI();
   diplomat.x = 100;
   diplomat.y = 200;
   diplomat.targetX = 100;
@@ -775,6 +804,7 @@ document.querySelectorAll(".trade-btn").forEach((btn) => {
     diplomat.targetX = faction.x;
     diplomat.targetY = faction.y;
     statusMsg.textContent = `Traded ${TRADE_COST} ${faction.resource} with ${faction.name} for +${TRADE_GAIN} Influence!`;
+    completeTutorialStep("traded");
     updateHUD();
   });
 });
