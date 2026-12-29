@@ -3,6 +3,9 @@ const ctx = canvas.getContext("2d");
 
 const hudTurn = document.getElementById("hud-turn");
 const hudInfluence = document.getElementById("hud-influence");
+const hudGold = document.getElementById("hud-gold");
+const hudFood = document.getElementById("hud-food");
+const hudInfo = document.getElementById("hud-info");
 const hudPlayer = document.getElementById("hud-player");
 const hudRival = document.getElementById("hud-rival");
 const statusMsg = document.getElementById("status-msg");
@@ -50,7 +53,7 @@ const FACTIONS = [
     fill: "rgba(16, 185, 129, 0.28)",
     x: 395,
     y: 355,
-    resource: "Grain",
+    resource: "Food",
     required: 30,
   },
   {
@@ -60,10 +63,19 @@ const FACTIONS = [
     fill: "rgba(239, 68, 68, 0.28)",
     x: 635,
     y: 92,
-    resource: "Tech",
-    required: 50,
+    resource: "Info",
+    required: 40,
   },
 ];
+
+const RESOURCE_TYPES = [
+  { key: "gold", label: "Gold", symbol: "G", color: "#fbbf24", amount: 10 },
+  { key: "food", label: "Food", symbol: "F", color: "#4ade80", amount: 10 },
+  { key: "info", label: "Info", symbol: "I", color: "#38bdf8", amount: 10 },
+];
+
+let resources = { gold: 0, food: 0, info: 0 };
+let collectibles = [];
 
 // Player diplomat character
 const diplomat = {
@@ -126,8 +138,67 @@ function countByOwner(owner) {
 function updateHUD() {
   hudTurn.textContent = `${Math.min(turn, MAX_TURNS)} / ${MAX_TURNS}`;
   hudInfluence.textContent = influence;
+  hudGold.textContent = resources.gold;
+  hudFood.textContent = resources.food;
+  hudInfo.textContent = resources.info;
   hudPlayer.textContent = countByOwner(OWNER.PLAYER);
   hudRival.textContent = countByOwner(OWNER.RIVAL);
+}
+
+function spawnCollectible(type) {
+  const padX = 55;
+  const padY = 55;
+  return {
+    type,
+    x: padX + Math.random() * (canvas.width - padX * 2),
+    y: padY + Math.random() * (canvas.height - padY * 2),
+    radius: 11,
+  };
+}
+
+function initCollectibles() {
+  collectibles = [];
+  for (const type of RESOURCE_TYPES) {
+    collectibles.push(spawnCollectible(type));
+    collectibles.push(spawnCollectible(type));
+  }
+}
+
+function drawCollectibles() {
+  for (const item of collectibles) {
+    const { x, y, radius, type } = item;
+    ctx.save();
+    ctx.translate(x, y);
+
+    ctx.beginPath();
+    ctx.arc(0, 0, radius, 0, Math.PI * 2);
+    ctx.fillStyle = "#0f172a";
+    ctx.fill();
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = type.color;
+    ctx.stroke();
+
+    ctx.fillStyle = type.color;
+    ctx.font = "700 11px system-ui, sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(type.symbol, 0, 0.5);
+
+    ctx.restore();
+  }
+}
+
+function checkResourceCollection() {
+  for (let i = 0; i < collectibles.length; i++) {
+    const item = collectibles[i];
+    const dist = Math.hypot(diplomat.x - item.x, diplomat.y - item.y);
+    if (dist <= diplomat.radius + item.radius) {
+      resources[item.type.key] += item.type.amount;
+      statusMsg.textContent = `Collected +${item.type.amount} ${item.type.label}!`;
+      collectibles[i] = spawnCollectible(item.type);
+      updateHUD();
+    }
+  }
 }
 
 function drawPolygon(points, fill, stroke, lineWidth = 2) {
@@ -283,6 +354,7 @@ function draw() {
 
   drawWorldMapBackground();
   drawFactions();
+  drawCollectibles();
 
   // Draw trade/diplomacy routes
   for (const [a, b] of edges) {
@@ -491,6 +563,7 @@ function gameLoop(now) {
   lastTime = now;
 
   updateDiplomat(dt);
+  checkResourceCollection();
   draw();
   requestAnimationFrame(gameLoop);
 }
@@ -628,7 +701,9 @@ function restartGame() {
   diplomat.targetX = 100;
   diplomat.targetY = 200;
   diplomat.facing = 1;
+  resources = { gold: 0, food: 0, info: 0 };
   createMap();
+  initCollectibles();
   statusMsg.textContent = "Select a neutral or rival region connected to yours.";
   updateHUD();
   draw();
