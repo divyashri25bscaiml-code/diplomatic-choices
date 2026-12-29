@@ -630,6 +630,34 @@ function draw() {
   }
 
   drawDiplomat();
+  drawCanvasTimer();
+}
+
+function drawCanvasTimer() {
+  const secs = Math.ceil(timeLeft);
+  const isLow = secs <= 15;
+  const label = `TIME: ${secs}s`;
+
+  ctx.save();
+  ctx.font = "700 13px system-ui, sans-serif";
+  const w = ctx.measureText(label).width + 20;
+  const h = 24;
+  const x = canvas.width - w - 12;
+  const y = 10;
+
+  ctx.fillStyle = isLow ? "rgba(127, 29, 29, 0.9)" : "rgba(15, 23, 42, 0.9)";
+  ctx.beginPath();
+  ctx.roundRect(x, y, w, h, 6);
+  ctx.fill();
+  ctx.lineWidth = 1.5;
+  ctx.strokeStyle = isLow ? "#f87171" : "#facc15";
+  ctx.stroke();
+
+  ctx.fillStyle = isLow ? "#fca5a5" : "#fde047";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText(label, x + w / 2, y + h / 2 + 0.5);
+  ctx.restore();
 }
 
 function drawFactions() {
@@ -818,6 +846,8 @@ function gameLoop(now) {
   if (!gameOver) {
     timeLeft = Math.max(0, timeLeft - dt);
     hudTime.textContent = `${Math.ceil(timeLeft)}s`;
+    const timerBadge = hudTime.parentElement;
+    if (timerBadge) timerBadge.classList.toggle("low", timeLeft <= 15);
     if (timeLeft <= 0) {
       showEndOverlay("lose", "Time's Up!", "You didn't complete all diplomatic trades before time ran out.");
     }

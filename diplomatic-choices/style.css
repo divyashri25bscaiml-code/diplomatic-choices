@@ -66,6 +66,29 @@ body {
   color: var(--text);
 }
 
+.timer-badge {
+  background: rgba(250, 204, 21, 0.16);
+  border: 1px solid #facc15;
+  color: #fde047;
+  padding: 0.15rem 0.55rem;
+  border-radius: 6px;
+  font-weight: 700;
+}
+
+.timer-badge strong {
+  color: #fde047;
+}
+
+.timer-badge.low {
+  background: rgba(239, 68, 68, 0.22);
+  border-color: #f87171;
+  color: #fca5a5;
+}
+
+.timer-badge.low strong {
+  color: #fca5a5;
+}
+
 .game-area {
   background: var(--panel);
   border: 1px solid var(--border);
