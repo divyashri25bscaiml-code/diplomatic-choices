@@ -2,6 +2,7 @@ const canvas = document.getElementById("gameCanvas");
 const ctx = canvas.getContext("2d");
 
 const hudTurn = document.getElementById("hud-turn");
+const hudScore = document.getElementById("hud-score");
 const hudInfluence = document.getElementById("hud-influence");
 const hudGold = document.getElementById("hud-gold");
 const hudFood = document.getElementById("hud-food");
@@ -41,7 +42,8 @@ function completeMissionStep(step) {
   mission[step] = true;
   updateMissionUI();
   if (mission.aurelia && mission.verdant && mission.crimson && mission.intel) {
-    statusMsg.textContent = "Mission Complete! You traded resources and intel with all three factions!";
+    score += 250;
+    statusMsg.textContent = `Mission Complete! +250 bonus points (Total Score: ${score}).`;
   }
 }
 
@@ -83,6 +85,7 @@ const COLORS = {
 let nodes = [];
 let edges = [];
 let turn = 1;
+let score = 0;
 let influence = 3;
 let rivalFreezeTurns = 0;
 let gameOver = false;
@@ -192,6 +195,7 @@ function countByOwner(owner) {
 
 function updateHUD() {
   hudTurn.textContent = `${Math.min(turn, MAX_TURNS)} / ${MAX_TURNS}`;
+  hudScore.textContent = score;
   hudInfluence.textContent = influence;
   hudGold.textContent = resources.gold;
   hudFood.textContent = resources.food;
@@ -789,6 +793,7 @@ skipBtn.addEventListener("click", () => {
 
 function restartGame() {
   turn = 1;
+  score = 0;
   influence = 3;
   rivalFreezeTurns = 0;
   gameOver = false;
@@ -831,9 +836,10 @@ document.querySelectorAll(".trade-btn").forEach((btn) => {
 
     resources[key] -= TRADE_COST;
     influence += TRADE_GAIN;
+    score += 100;
     diplomat.targetX = faction.x;
     diplomat.targetY = faction.y;
-    statusMsg.textContent = `Traded ${TRADE_COST} ${faction.resource} with ${faction.name} for +${TRADE_GAIN} Influence!`;
+    statusMsg.textContent = `Traded ${TRADE_COST} ${faction.resource} with ${faction.name} for +${TRADE_GAIN} Influence and +100 pts!`;
     completeTutorialStep("traded");
     completeMissionStep(faction.id);
     updateHUD();
@@ -852,7 +858,8 @@ intelBtn.addEventListener("click", () => {
 
   resources.info -= INTEL_COST;
   rivalFreezeTurns += 1;
-  statusMsg.textContent = `Intel exchanged! Rival expansion is frozen for ${rivalFreezeTurns} turn${rivalFreezeTurns > 1 ? "s" : ""}.`;
+  score += 150;
+  statusMsg.textContent = `Intel exchanged! +150 pts. Rival frozen for ${rivalFreezeTurns} turn${rivalFreezeTurns > 1 ? "s" : ""}.`;
   completeMissionStep("intel");
   updateHUD();
 });
