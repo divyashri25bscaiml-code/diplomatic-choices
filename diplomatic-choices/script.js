@@ -146,6 +146,9 @@ const RESOURCE_TYPES = [
 
 let resources = { gold: 0, food: 0, info: 0 };
 let collectibles = [];
+let dangerZones = [];
+let movingObstacles = [];
+let hazardCooldown = 0;
 
 // Player diplomat character
 const diplomat = {
@@ -422,10 +425,117 @@ function drawWorldMapBackground() {
   drawCompassRose(58, 358, 18);
 }
 
+function initHazards(level) {
+  dangerZones = [
+    { x: 325, y: 155, radius: 22, label: "Conflict" },
+    { x: 465, y: 275, radius: 22, label: "Embargo" },
+  ];
+  if (level >= 2) {
+    dangerZones.push({ x: 395, y: 200, radius: 20, label: "Blockade" });
+  }
+
+  const speedScale = level === 1 ? 1 : 1.35;
+  movingObstacles = [
+    { x: 200, y: 150, vx: 65 * speedScale, vy: 50 * speedScale, radius: 10 },
+    { x: 520, y: 250, vx: -70 * speedScale, vy: 45 * speedScale, radius: 10 },
+  ];
+  if (level >= 2) {
+    movingObstacles.push({ x: 390, y: 120, vx: 80 * speedScale, vy: -60 * speedScale, radius: 11 });
+  }
+  hazardCooldown = 0;
+}
+
+function updateHazards(dt) {
+  if (hazardCooldown > 0) hazardCooldown = Math.max(0, hazardCooldown - dt);
+
+  for (const obs of movingObstacles) {
+    obs.x += obs.vx * dt;
+    obs.y += obs.vy * dt;
+
+    if (obs.x - obs.radius < 20 || obs.x + obs.radius > canvas.width - 20) obs.vx *= -1;
+    if (obs.y - obs.radius < 20 || obs.y + obs.radius > canvas.height - 20) obs.vy *= -1;
+  }
+}
+
+function drawHazards() {
+  // Static dangerous zones
+  for (const z of dangerZones) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(z.x, z.y, z.radius, 0, Math.PI * 2);
+    ctx.fillStyle = "rgba(239, 68, 68, 0.22)";
+    ctx.fill();
+    ctx.setLineDash([4, 4]);
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = "rgba(248, 113, 113, 0.85)";
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    ctx.fillStyle = "#fca5a5";
+    ctx.font = "700 8px system-ui, sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(z.label.toUpperCase(), z.x, z.y);
+    ctx.restore();
+  }
+
+  // Moving patrol obstacles
+  for (const obs of movingObstacles) {
+    ctx.save();
+    ctx.translate(obs.x, obs.y);
+    ctx.beginPath();
+    ctx.moveTo(0, -obs.radius);
+    ctx.lineTo(obs.radius, obs.radius);
+    ctx.lineTo(-obs.radius, obs.radius);
+    ctx.closePath();
+    ctx.fillStyle = "#f97316";
+    ctx.fill();
+    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = "#fed7aa";
+    ctx.stroke();
+    ctx.restore();
+  }
+}
+
+function checkHazardCollision() {
+  if (gameOver || hazardCooldown > 0) return;
+
+  let hitLabel = null;
+  for (const z of dangerZones) {
+    if (Math.hypot(diplomat.x - z.x, diplomat.y - z.y) <= diplomat.radius + z.radius - 4) {
+      hitLabel = `${z.label} Zone`;
+      break;
+    }
+  }
+  if (!hitLabel) {
+    for (const obs of movingObstacles) {
+      if (Math.hypot(diplomat.x - obs.x, diplomat.y - obs.y) <= diplomat.radius + obs.radius) {
+        hitLabel = "Patrol Unit";
+        break;
+      }
+    }
+  }
+
+  if (hitLabel) {
+    hazardCooldown = 1.5;
+    score = Math.max(0, score - 25);
+    const available = RESOURCE_TYPES.filter((t) => resources[t.key] >= 10);
+    if (available.length > 0) {
+      const lost = available[Math.floor(Math.random() * available.length)];
+      resources[lost.key] -= 10;
+      statusMsg.textContent = `Hit ${hitLabel}! Lost 10 ${lost.label} and 25 pts.`;
+    } else {
+      statusMsg.textContent = `Hit ${hitLabel}! Lost 25 pts. Avoid red zones & orange patrols!`;
+    }
+    updateHUD();
+  }
+}
+
 function draw() {
   ctx.clearRect(0, 0, canvas.width, canvas.height);
 
   drawWorldMapBackground();
+  drawHazards();
   drawFactions();
   drawCollectibles();
 
@@ -670,7 +780,9 @@ function gameLoop(now) {
   lastTime = now;
 
   updateDiplomat(dt);
+  updateHazards(dt);
   checkResourceCollection();
+  checkHazardCollision();
   checkFactionCollision();
   draw();
   requestAnimationFrame(gameLoop);
@@ -849,6 +961,7 @@ function startLevel(level) {
     statusMsg.textContent = "Select a neutral or rival region connected to yours.";
   }
   initCollectibles();
+  initHazards(level);
   updateHUD();
   draw();
 }
