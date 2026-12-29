@@ -31,6 +31,40 @@ let influence = 3;
 let gameOver = false;
 let hoveredId = null;
 
+// Three competing factions with unique colors, positions, names, and resource requirements
+const FACTIONS = [
+  {
+    id: "aurelia",
+    name: "Aurelia Pact",
+    color: "#38bdf8",
+    fill: "rgba(14, 165, 233, 0.28)",
+    x: 155,
+    y: 92,
+    resource: "Gold",
+    required: 40,
+  },
+  {
+    id: "verdant",
+    name: "Verdant League",
+    color: "#34d399",
+    fill: "rgba(16, 185, 129, 0.28)",
+    x: 395,
+    y: 355,
+    resource: "Grain",
+    required: 30,
+  },
+  {
+    id: "crimson",
+    name: "Crimson Syndicate",
+    color: "#f87171",
+    fill: "rgba(239, 68, 68, 0.28)",
+    x: 635,
+    y: 92,
+    resource: "Tech",
+    required: 50,
+  },
+];
+
 // Player diplomat character
 const diplomat = {
   x: 100,
@@ -248,6 +282,7 @@ function draw() {
   ctx.clearRect(0, 0, canvas.width, canvas.height);
 
   drawWorldMapBackground();
+  drawFactions();
 
   // Draw trade/diplomacy routes
   for (const [a, b] of edges) {
@@ -304,6 +339,67 @@ function draw() {
   }
 
   drawDiplomat();
+}
+
+function drawFactions() {
+  for (const faction of FACTIONS) {
+    ctx.save();
+    ctx.translate(faction.x, faction.y);
+
+    // Outer territory halo
+    ctx.beginPath();
+    ctx.arc(0, 0, 26, 0, Math.PI * 2);
+    ctx.fillStyle = faction.fill;
+    ctx.fill();
+    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = faction.color;
+    ctx.stroke();
+
+    // Diamond emblem
+    ctx.beginPath();
+    ctx.moveTo(0, -14);
+    ctx.lineTo(14, 0);
+    ctx.lineTo(0, 14);
+    ctx.lineTo(-14, 0);
+    ctx.closePath();
+    ctx.fillStyle = "#0f172a";
+    ctx.fill();
+    ctx.lineWidth = 2.5;
+    ctx.strokeStyle = faction.color;
+    ctx.stroke();
+
+    // Faction initial inside diamond
+    ctx.fillStyle = faction.color;
+    ctx.font = "700 11px system-ui, sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(faction.name[0], 0, 0.5);
+
+    // Faction name label
+    ctx.fillStyle = "#f1f5f9";
+    ctx.font = "700 11px system-ui, sans-serif";
+    ctx.fillText(faction.name, 0, -24);
+
+    // Resource requirement pill
+    const reqText = `${faction.resource}: ${faction.required}`;
+    ctx.font = "600 10px system-ui, sans-serif";
+    const textW = ctx.measureText(reqText).width;
+    const pillW = textW + 12;
+    const pillH = 16;
+
+    ctx.fillStyle = "rgba(15, 23, 42, 0.9)";
+    ctx.beginPath();
+    ctx.roundRect(-pillW / 2, 18, pillW, pillH, 6);
+    ctx.fill();
+    ctx.strokeStyle = faction.color;
+    ctx.lineWidth = 1;
+    ctx.stroke();
+
+    ctx.fillStyle = faction.color;
+    ctx.fillText(reqText, 0, 26);
+
+    ctx.restore();
+  }
 }
 
 function drawDiplomat() {
