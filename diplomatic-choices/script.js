@@ -2,6 +2,7 @@ const canvas = document.getElementById("gameCanvas");
 const ctx = canvas.getContext("2d");
 
 const hudLevel = document.getElementById("hud-level");
+const hudTime = document.getElementById("hud-time");
 const hudTurn = document.getElementById("hud-turn");
 const hudScore = document.getElementById("hud-score");
 const hudInfluence = document.getElementById("hud-influence");
@@ -76,6 +77,7 @@ function completeTutorialStep(step) {
 }
 
 let maxTurns = 12;
+let timeLeft = 90;
 let tradeCost = 20;
 let intelCost = 15;
 let currentLevel = 1;
@@ -211,6 +213,7 @@ function countByOwner(owner) {
 
 function updateHUD() {
   hudLevel.textContent = currentLevel;
+  hudTime.textContent = `${Math.ceil(timeLeft)}s`;
   hudTurn.textContent = `${Math.min(turn, maxTurns)} / ${maxTurns}`;
   hudScore.textContent = score;
   hudInfluence.textContent = influence;
@@ -790,6 +793,15 @@ function gameLoop(now) {
   const dt = Math.min(0.05, (now - lastTime) / 1000);
   lastTime = now;
 
+  if (!gameOver) {
+    timeLeft = Math.max(0, timeLeft - dt);
+    hudTime.textContent = `${Math.ceil(timeLeft)}s`;
+    if (timeLeft <= 0) {
+      gameOver = true;
+      statusMsg.textContent = "Time's Up! You didn't complete all diplomatic trades in time.";
+    }
+  }
+
   updateDiplomat(dt);
   updateHazards(dt);
   checkResourceCollection();
@@ -958,6 +970,7 @@ function updateActionButtonLabels() {
 function startLevel(level) {
   currentLevel = level;
   maxTurns = level === 1 ? 12 : 10;
+  timeLeft = level === 1 ? 90 : 75;
   tradeCost = level === 1 ? 20 : 30;
   intelCost = level === 1 ? 15 : 25;
   turn = 1;
