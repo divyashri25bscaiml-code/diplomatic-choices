@@ -146,6 +146,7 @@ const RESOURCE_TYPES = [
 
 let resources = { gold: 0, food: 0, info: 0 };
 let collectibles = [];
+let remainingSpawns = 0;
 let dangerZones = [];
 let movingObstacles = [];
 let hazardCooldown = 0;
@@ -233,6 +234,7 @@ function spawnCollectible(type) {
 
 function initCollectibles() {
   collectibles = [];
+  remainingSpawns = currentLevel === 1 ? Infinity : 3;
   for (const type of RESOURCE_TYPES) {
     collectibles.push(spawnCollectible(type));
     collectibles.push(spawnCollectible(type));
@@ -269,9 +271,18 @@ function checkResourceCollection() {
     const dist = Math.hypot(diplomat.x - item.x, diplomat.y - item.y);
     if (dist <= diplomat.radius + item.radius) {
       resources[item.type.key] += item.type.amount;
-      statusMsg.textContent = `Collected +${item.type.amount} ${item.type.label}!`;
       completeTutorialStep("collected");
-      collectibles[i] = spawnCollectible(item.type);
+      if (currentLevel === 1 || remainingSpawns > 0) {
+        if (currentLevel >= 2) remainingSpawns -= 1;
+        statusMsg.textContent = `Collected +${item.type.amount} ${item.type.label}!${
+          currentLevel >= 2 ? ` (${remainingSpawns} respawns left)` : ""
+        }`;
+        collectibles[i] = spawnCollectible(item.type);
+      } else {
+        statusMsg.textContent = `Collected +${item.type.amount} ${item.type.label}! (Resources exhausted!)`;
+        collectibles.splice(i, 1);
+        i -= 1;
+      }
       updateHUD();
     }
   }
@@ -835,10 +846,25 @@ function rivalTurn() {
   return "Rival held their position.";
 }
 
+function shiftFactionDemands() {
+  const order = ["Gold", "Food", "Info"];
+  for (const f of FACTIONS) {
+    const idx = order.indexOf(f.resource);
+    f.resource = order[(idx + 1) % order.length];
+  }
+  updateActionButtonLabels();
+  return "Faction demands have shifted!";
+}
+
 function advanceTurn(messagePrefix) {
   const rivalMsg = rivalTurn();
   turn += 1;
   influence += 1;
+
+  let shiftMsg = "";
+  if (currentLevel >= 2 && turn <= maxTurns && turn % 2 === 1) {
+    shiftMsg = " " + shiftFactionDemands();
+  }
 
   if (turn > maxTurns || countByOwner(OWNER.RIVAL) === 0 || countByOwner(OWNER.PLAYER) === 0) {
     gameOver = true;
@@ -848,7 +874,7 @@ function advanceTurn(messagePrefix) {
     else if (r > p) statusMsg.textContent = `Defeat! Rival controls ${r} regions vs ${p}.`;
     else statusMsg.textContent = `Stalemate! Both nations control ${p} regions.`;
   } else {
-    statusMsg.textContent = `${messagePrefix} ${rivalMsg}`;
+    statusMsg.textContent = `${messagePrefix} ${rivalMsg}${shiftMsg}`;
   }
 
   updateHUD();
@@ -1000,11 +1026,25 @@ document.querySelectorAll(".trade-btn").forEach((btn) => {
     }
 
     resources[key] -= tradeCost;
-    influence += TRADE_GAIN;
+    let gainedInf = TRADE_GAIN;
+    let tradeNote = "";
+    if (currentLevel >= 2) {
+      // Difficult trade-off: requires 10 secondary resource, or yields reduced influence
+      const others = RESOURCE_TYPES.filter((t) => t.key !== key);
+      const secondary = others.find((t) => resources[t.key] >= 10);
+      if (secondary) {
+        resources[secondary.key] -= 10;
+        tradeNote = ` (plus 10 ${secondary.label} tariff)`;
+      } else {
+        gainedInf = 1;
+        tradeNote = " (partial tariff: only +1 Inf)";
+      }
+    }
+    influence += gainedInf;
     score += 100;
     diplomat.targetX = faction.x;
     diplomat.targetY = faction.y;
-    statusMsg.textContent = `Traded ${tradeCost} ${faction.resource} with ${faction.name} for +${TRADE_GAIN} Influence and +100 pts!`;
+    statusMsg.textContent = `Traded ${tradeCost} ${faction.resource}${tradeNote} with ${faction.name} for +${gainedInf} Influence and +100 pts!`;
     completeTutorialStep("traded");
     completeMissionStep(faction.id);
     updateHUD();
