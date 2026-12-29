@@ -123,6 +123,40 @@ canvas {
   background: rgba(56, 189, 248, 0.12);
 }
 
+.trade-panel {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  padding-top: 0.45rem;
+  border-top: 1px solid var(--border);
+}
+
+.trade-label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.trade-btn {
+  background: #0f172a;
+  color: var(--text);
+  border-color: var(--border);
+  font-size: 0.8rem;
+  padding: 0.35rem 0.7rem;
+}
+
+.trade-btn:hover {
+  background: #172554;
+  border-color: var(--accent);
+}
+
+.trade-btn[data-faction="aurelia"]:hover { border-color: #38bdf8; }
+.trade-btn[data-faction="verdant"]:hover { border-color: #34d399; }
+.trade-btn[data-faction="crimson"]:hover { border-color: #f87171; }
+
 .instructions {
   background: var(--panel);
   border: 1px solid var(--border);

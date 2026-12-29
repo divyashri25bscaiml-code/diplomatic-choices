@@ -711,5 +711,30 @@ function restartGame() {
 
 restartBtn.addEventListener("click", restartGame);
 
+const TRADE_COST = 20;
+const TRADE_GAIN = 2;
+
+document.querySelectorAll(".trade-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    if (gameOver) return;
+    const factionId = btn.dataset.faction;
+    const faction = FACTIONS.find((f) => f.id === factionId);
+    if (!faction) return;
+
+    const key = faction.resource === "Gold" ? "gold" : faction.resource === "Food" ? "food" : "info";
+    if (resources[key] < TRADE_COST) {
+      statusMsg.textContent = `Need ${TRADE_COST} ${faction.resource} to trade with ${faction.name} (you have ${resources[key]}).`;
+      return;
+    }
+
+    resources[key] -= TRADE_COST;
+    influence += TRADE_GAIN;
+    diplomat.targetX = faction.x;
+    diplomat.targetY = faction.y;
+    statusMsg.textContent = `Traded ${TRADE_COST} ${faction.resource} with ${faction.name} for +${TRADE_GAIN} Influence!`;
+    updateHUD();
+  });
+});
+
 restartGame();
 requestAnimationFrame(gameLoop);
