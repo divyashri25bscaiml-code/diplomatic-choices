@@ -31,6 +31,7 @@ let nodes = [];
 let edges = [];
 let turn = 1;
 let influence = 3;
+let rivalFreezeTurns = 0;
 let gameOver = false;
 let hoveredId = null;
 
@@ -590,6 +591,11 @@ function getCanvasCoords(event) {
 }
 
 function rivalTurn() {
+  if (rivalFreezeTurns > 0) {
+    rivalFreezeTurns -= 1;
+    return "Rival paused (intel truce active)!";
+  }
+
   const neutralTargets = nodes.filter(
     (n) => n.owner === OWNER.NEUTRAL && isConnectedToOwner(n.id, OWNER.RIVAL)
   );
@@ -694,6 +700,7 @@ skipBtn.addEventListener("click", () => {
 function restartGame() {
   turn = 1;
   influence = 3;
+  rivalFreezeTurns = 0;
   gameOver = false;
   hoveredId = null;
   diplomat.x = 100;
@@ -734,6 +741,22 @@ document.querySelectorAll(".trade-btn").forEach((btn) => {
     statusMsg.textContent = `Traded ${TRADE_COST} ${faction.resource} with ${faction.name} for +${TRADE_GAIN} Influence!`;
     updateHUD();
   });
+});
+
+const intelBtn = document.getElementById("intel-btn");
+const INTEL_COST = 15;
+
+intelBtn.addEventListener("click", () => {
+  if (gameOver) return;
+  if (resources.info < INTEL_COST) {
+    statusMsg.textContent = `Need ${INTEL_COST} Info to share intel (you have ${resources.info}).`;
+    return;
+  }
+
+  resources.info -= INTEL_COST;
+  rivalFreezeTurns += 1;
+  statusMsg.textContent = `Intel exchanged! Rival expansion is frozen for ${rivalFreezeTurns} turn${rivalFreezeTurns > 1 ? "s" : ""}.`;
+  updateHUD();
 });
 
 restartGame();
